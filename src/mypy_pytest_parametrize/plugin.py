@@ -106,23 +106,34 @@ def _strings(
             return None
 
 
+@dataclass(frozen=True)
+class _ParameterNames:
+    """The names and value-wrapping rule for a parametrization."""
+
+    names: list[str]
+    wrap: bool
+
+
 def _names(
     expr: Expression, ctx: mypy_plugin.MethodContext, *, karva: bool
-) -> tuple[list[str], bool] | None:
+) -> _ParameterNames | None:
     """Return parameter names and the framework's wrapping rule."""
     text = _string(expr=expr, ctx=ctx)
     if text is not None:
         if karva:
             names = [name.strip() for name in text.split(sep=",")]
-            return names, len(names) == 1
+            return _ParameterNames(names=names, wrap=len(names) == 1)
         names = [
             name.strip() for name in text.split(sep=",") if name.strip() != ""
         ]
-        return names, len(names) == 1 and not text.rstrip().endswith(",")
+        return _ParameterNames(
+            names=names,
+            wrap=len(names) == 1 and not text.rstrip().endswith(","),
+        )
     sequence = _strings(expr=expr, ctx=ctx)
-    return (
-        None if sequence is None else (sequence, karva and len(sequence) == 1)
-    )
+    if sequence is None:
+        return None
+    return _ParameterNames(names=sequence, wrap=karva and len(sequence) == 1)
 
 
 def _indirect(
@@ -441,7 +452,8 @@ def _check_decorator(
     )
     if parsed is None or excluded is None:
         return
-    names, wrap = parsed
+    names = parsed.names
+    wrap = parsed.wrap
     if len(names) == 0:
         return
     if len(names) != len(set(names)):
