@@ -55,7 +55,9 @@ _PARAMETER_SETS = frozenset(
 )
 
 
-def _argument(call: CallExpr, name: str, position: int) -> Expression | None:
+def _argument(
+    *, call: CallExpr, name: str, position: int
+) -> Expression | None:
     """Find a named or positional argument without interpreting starred
     calls.
     """
@@ -72,7 +74,7 @@ def _argument(call: CallExpr, name: str, position: int) -> Expression | None:
     return None
 
 
-def _string(expr: Expression, ctx: mypy_plugin.MethodContext) -> str | None:
+def _string(*, expr: Expression, ctx: mypy_plugin.MethodContext) -> str | None:
     """Read a literal string, including a Final literal alias."""
     match expr:
         case StrExpr(value=value):
@@ -90,7 +92,7 @@ def _string(expr: Expression, ctx: mypy_plugin.MethodContext) -> str | None:
 
 
 def _strings(
-    expr: Expression, ctx: mypy_plugin.MethodContext
+    *, expr: Expression, ctx: mypy_plugin.MethodContext
 ) -> list[str] | None:
     """Read a literal sequence of strings."""
     match expr:
@@ -115,7 +117,7 @@ class _ParameterNames:
 
 
 def _names(
-    expr: Expression, ctx: mypy_plugin.MethodContext, *, karva: bool
+    *, expr: Expression, ctx: mypy_plugin.MethodContext, karva: bool
 ) -> _ParameterNames | None:
     """Return parameter names and the framework's wrapping rule."""
     text = _string(expr=expr, ctx=ctx)
@@ -137,7 +139,7 @@ def _names(
 
 
 def _indirect(
-    expr: Expression | None, ctx: mypy_plugin.MethodContext
+    *, expr: Expression | None, ctx: mypy_plugin.MethodContext
 ) -> list[str] | None:
     """Return excluded names, or None when fixture routing is not
     static.
@@ -152,6 +154,7 @@ def _indirect(
 
 
 def _check_type(
+    *,
     actual: Type,
     expected: Type,
     name: str,
@@ -172,7 +175,11 @@ def _check_type(
 
 
 def _check_value(
-    expr: Expression, expected: Type, name: str, ctx: mypy_plugin.MethodContext
+    *,
+    expr: Expression,
+    expected: Type,
+    name: str,
+    ctx: mypy_plugin.MethodContext,
 ) -> None:
     """Infer literals in the annotation's context, like a normal function
     call.
@@ -184,6 +191,7 @@ def _check_value(
 
 
 def _arity(
+    *,
     size: int,
     names: list[str],
     location: Context,
@@ -200,7 +208,7 @@ def _arity(
     return False
 
 
-def _element_type(typ: Instance, base_name: str) -> Type | None:
+def _element_type(*, typ: Instance, base_name: str) -> Type | None:
     """Read the item type through a generic collection's base class."""
     for base in typ.type.mro:
         if base.fullname == base_name:
@@ -209,7 +217,7 @@ def _element_type(typ: Instance, base_name: str) -> Type | None:
     return None
 
 
-def _is_parameter_set(typ: Type) -> bool:
+def _is_parameter_set(*, typ: Type) -> bool:
     """Recognize parameter objects whose individual types are erased."""
     match get_proper_type(typ=typ):
         case (
@@ -308,7 +316,7 @@ def _check_row_type(
             return
 
 
-def _param_values(call: CallExpr) -> list[Expression] | None:
+def _param_values(*, call: CallExpr) -> list[Expression] | None:
     """Extract param values unless a starred argument prevents
     mapping.
     """
@@ -425,10 +433,10 @@ def _check_values(
 
 
 def _check_decorator(
+    *,
     call: CallExpr,
     signature: CallableType,
     ctx: mypy_plugin.MethodContext,
-    *,
     karva: bool,
 ) -> None:
     """Associate direct parameter names with the test's original
@@ -486,7 +494,7 @@ def _check_decorator(
         )
 
 
-def _check_mark(ctx: mypy_plugin.MethodContext) -> Type:
+def _check_mark(ctx: mypy_plugin.MethodContext, /) -> Type:
     """Inspect a mark application without altering the decorated function
     type.
     """
@@ -550,6 +558,6 @@ class ParametrizePlugin(mypy_plugin.Plugin):
         return _check_mark if fullname in _MARK_CALLS else None
 
 
-def plugin(_version: str) -> type[mypy_plugin.Plugin]:
+def plugin(_version: str, /) -> type[mypy_plugin.Plugin]:
     """Return the plugin class for mypy's configured entry point."""
     return ParametrizePlugin
