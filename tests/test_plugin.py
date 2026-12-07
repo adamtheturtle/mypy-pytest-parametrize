@@ -11,7 +11,7 @@ from mypy import api
 
 
 def _run(
-    tmp_path: Path, source: str, *, enabled: bool
+    *, tmp_path: Path, source: str, enabled: bool
 ) -> tuple[list[str], str, int]:
     """Run mypy against a temporary module with an optional plugin."""
     config = tmp_path / "mypy.ini"
@@ -44,7 +44,7 @@ def _run(
 @pytest.mark.parametrize(
     "decorator", ["pytest.mark.parametrize", "karva.tags.parametrize"]
 )
-def test_original_issue(tmp_path: Path, decorator: str) -> None:
+def test_original_issue(*, tmp_path: Path, decorator: str) -> None:
     """The original reproduction only fails when the plugin is enabled."""
     source = """
         import pytest
@@ -68,7 +68,7 @@ def test_original_issue(tmp_path: Path, decorator: str) -> None:
 @pytest.mark.parametrize(
     "decorator", ["pytest.mark.parametrize", "karva.tags.parametrize"]
 )
-def test_incremental_change(tmp_path: Path, decorator: str) -> None:
+def test_incremental_change(*, tmp_path: Path, decorator: str) -> None:
     """A warm cache must not hide a newly incompatible parameter value."""
     source = """
         import pytest
