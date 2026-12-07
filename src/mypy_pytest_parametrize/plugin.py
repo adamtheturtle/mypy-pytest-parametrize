@@ -108,7 +108,7 @@ def _strings(
             return None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _ParameterNames:
     """The names and value-wrapping rule for a parametrization."""
 
@@ -229,7 +229,7 @@ def _is_parameter_set(*, typ: Type) -> bool:
             return False
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _Parameters:
     """Names, wrapping rules, and direct test annotations for one mark."""
 
