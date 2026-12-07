@@ -117,7 +117,7 @@ class _ParameterNames:
 
 
 def _names(
-    expr: Expression, ctx: mypy_plugin.MethodContext, *, karva: bool
+    *, expr: Expression, ctx: mypy_plugin.MethodContext, karva: bool
 ) -> _ParameterNames | None:
     """Return parameter names and the framework's wrapping rule."""
     text = _string(expr=expr, ctx=ctx)
@@ -433,10 +433,10 @@ def _check_values(
 
 
 def _check_decorator(
+    *,
     call: CallExpr,
     signature: CallableType,
     ctx: mypy_plugin.MethodContext,
-    *,
     karva: bool,
 ) -> None:
     """Associate direct parameter names with the test's original
@@ -494,7 +494,7 @@ def _check_decorator(
         )
 
 
-def _check_mark(ctx: mypy_plugin.MethodContext) -> Type:
+def _check_mark(ctx: mypy_plugin.MethodContext, /) -> Type:
     """Inspect a mark application without altering the decorated function
     type.
     """
@@ -558,6 +558,6 @@ class ParametrizePlugin(mypy_plugin.Plugin):
         return _check_mark if fullname in _MARK_CALLS else None
 
 
-def plugin(_version: str) -> type[mypy_plugin.Plugin]:
+def plugin(_version: str, /) -> type[mypy_plugin.Plugin]:
     """Return the plugin class for mypy's configured entry point."""
     return ParametrizePlugin
