@@ -42,7 +42,8 @@ def _run(
 
 
 @pytest.mark.parametrize(
-    "decorator", ["pytest.mark.parametrize", "karva.tags.parametrize"]
+    argnames="decorator",
+    argvalues=["pytest.mark.parametrize", "karva.tags.parametrize"],
 )
 def test_original_issue(*, tmp_path: Path, decorator: str) -> None:
     """The original reproduction only fails when the plugin is enabled."""
@@ -66,7 +67,8 @@ def test_original_issue(*, tmp_path: Path, decorator: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "decorator", ["pytest.mark.parametrize", "karva.tags.parametrize"]
+    argnames="decorator",
+    argvalues=["pytest.mark.parametrize", "karva.tags.parametrize"],
 )
 def test_incremental_change(*, tmp_path: Path, decorator: str) -> None:
     """A warm cache must not hide a newly incompatible parameter value."""
