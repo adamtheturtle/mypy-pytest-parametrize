@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import override
 
 # Initialize the plugin API before helpers with cyclic dependencies.
 from mypy import plugin as mypy_plugin
@@ -32,7 +33,6 @@ from mypy.types import (
     UnionType,
     get_proper_type,
 )
-from typing_extensions import override
 
 PARAMETRIZE: ErrorCode = ErrorCode(
     code="pytest-parametrize",

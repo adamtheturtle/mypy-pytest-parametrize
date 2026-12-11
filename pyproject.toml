@@ -16,7 +16,7 @@ license = { file = "LICENSE" }
 authors = [
     { name = "Adam Dangoor", email = "adamdangoor@gmail.com" },
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: Pytest",
@@ -24,8 +24,6 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
@@ -36,7 +34,6 @@ dynamic = [
 dependencies = [
     "mypy<2.5,>=2.4.0",
     "pytest<10,>=9.1.0",
-    "typing-extensions>=4.4.0",
 ]
 urls.Documentation = "https://github.com/adamtheturtle/mypy-pytest-parametrize#readme"
 urls.Issues = "https://github.com/adamtheturtle/mypy-pytest-parametrize/issues"
@@ -51,7 +48,7 @@ dev = [
     "coverage==7.18.0",
     "deptry==0.25.1",
     "doc8==2.0.0",
-    "doc8-inline-markup==2026.11.18.3; python_version>='3.12'",
+    "doc8-inline-markup==2026.11.18.3",
     "doccmd==2026.9.16.1",
     "interrogate==1.7.0",
     "karva==0.0.1a14",
