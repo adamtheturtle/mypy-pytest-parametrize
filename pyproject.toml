@@ -34,7 +34,6 @@ dynamic = [
 dependencies = [
     "mypy<2.5,>=2.4.0",
     "pytest<10,>=9.1.0",
-    "typing-extensions>=4.4.0",
 ]
 urls.Documentation = "https://github.com/adamtheturtle/mypy-pytest-parametrize#readme"
 urls.Issues = "https://github.com/adamtheturtle/mypy-pytest-parametrize/issues"
