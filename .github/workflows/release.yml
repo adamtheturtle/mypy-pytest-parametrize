@@ -49,6 +49,7 @@ jobs:
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          git show-ref --verify --quiet "refs/tags/$TAG"
           git merge-base --is-ancestor "refs/tags/$TAG" origin/main
           git checkout --detach "refs/tags/$TAG"
 
