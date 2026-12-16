@@ -53,7 +53,7 @@ dev = [
     "interrogate==1.7.0",
     "karva==0.0.1a14",
     "mypy==2.4.1",
-    "no-defaults==2026.9.1",
+    "no-defaults==2026.12.12",
     "no-tuple-returns==2026.12.7",
     "prek==0.6.1",
     "pydoclint==0.12.0",
