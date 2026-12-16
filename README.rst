@@ -18,7 +18,7 @@ For example, this plugin reports the ``float`` passed to a parameter annotated a
        argnames="arg",
        argvalues=[
            123,
-           456.789,  # type: ignore[pytest-parametrize]
+           456.789,  # mypy: ignore[pytest-parametrize]
        ],
    )
    def test_foo(arg: int) -> None:
