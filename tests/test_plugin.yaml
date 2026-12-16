@@ -667,6 +667,18 @@
     import pytest
     @pytest.mark.parametrize("x", [1])
     def test_value(x): ...
+- case: inner_decorator_erases_parameter_names
+  mypy_config: |-
+    [mypy]
+    plugins = mypy_pytest_parametrize
+  main: |-
+    from collections.abc import Callable
+    import pytest
+    def wrap(func: Callable[..., None]) -> Callable[..., None]:
+        return func
+    @pytest.mark.parametrize("x", [1])
+    @wrap
+    def test_value(*, x: int) -> None: ...
 - case: plain_marker
   mypy_config: |-
     [mypy]

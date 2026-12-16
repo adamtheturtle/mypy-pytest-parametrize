@@ -477,14 +477,16 @@ def _check_decorator(
     for name in names:
         if name in excluded:
             continue
-        if name not in annotations:
+        if name in annotations:
+            direct[name] = annotations[name]
+        # An inner decorator can erase the original parameter names
+        # by returning Callable[..., R].
+        elif not signature.is_ellipsis_args:
             _ = ctx.api.fail(
                 f'Test function has no parameter named "{name}"',
                 names_expr,
                 code=PARAMETRIZE,
             )
-        else:
-            direct[name] = annotations[name]
     if len(direct) > 0:
         _check_values(
             values=values,
