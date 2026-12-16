@@ -13,13 +13,12 @@ from mypy.nodes import (
     ARG_POS,
     CallExpr,
     Context,
-    Decorator,
     Expression,
-    FuncDef,
     ListExpr,
     RefExpr,
     StarExpr,
     StrExpr,
+    TempNode,
     TupleExpr,
 )
 from mypy.subtypes import is_subtype
@@ -498,50 +497,37 @@ def _check_mark(ctx: mypy_plugin.MethodContext, /) -> Type:
     """Inspect a mark application without altering the decorated function
     type.
     """
-    match ctx.context:
-        case Decorator(
-            func=FuncDef(type=CallableType() as signature),
-            decorators=decorators,
-        ):
-            argument = ctx.args[0][0]
-            for decorator in decorators:
-                match decorator:
-                    case (
-                        CallExpr(
-                            line=line, column=column, callee=callee
-                        ) as call
-                    ) if (line, column) == (argument.line, argument.column):
-                        match callee:
-                            case RefExpr(fullname=fullname) if (
-                                fullname == _KARVA_PARAMETRIZE
-                            ):
-                                _check_decorator(
-                                    call=call,
-                                    signature=signature,
-                                    ctx=ctx,
-                                    karva=True,
-                                )
-                                continue
-                            case _:
-                                pass
-                        match get_proper_type(
-                            typ=ctx.api.get_expression_type(node=callee)
+    # Mypy 2.5 passes the decorator expression as the context and the
+    # decorated function as a synthetic positional argument.
+    match ctx.context, ctx.args:
+        case CallExpr(callee=callee) as call, [
+            [TempNode(type=CallableType() as signature)],
+            *_,
+        ]:
+            match callee:
+                case RefExpr(fullname=fullname) if (
+                    fullname == _KARVA_PARAMETRIZE
+                ):
+                    _check_decorator(
+                        call=call, signature=signature, ctx=ctx, karva=True
+                    )
+                case _:
+                    match get_proper_type(
+                        typ=ctx.api.get_expression_type(node=callee)
+                    ):
+                        case Instance(type=info) if (
+                            info.fullname == _PARAMETRIZE_MARK
                         ):
-                            case Instance(type=info) if (
-                                info.fullname == _PARAMETRIZE_MARK
-                            ):
-                                _check_decorator(
-                                    call=call,
-                                    signature=signature,
-                                    ctx=ctx,
-                                    karva=False,
-                                )
-                            case _:
-                                continue
-                    case _:
-                        continue
+                            _check_decorator(
+                                call=call,
+                                signature=signature,
+                                ctx=ctx,
+                                karva=False,
+                            )
+                        case _:
+                            pass
         case _:
-            return ctx.default_return_type
+            pass
     return ctx.default_return_type
 
 
